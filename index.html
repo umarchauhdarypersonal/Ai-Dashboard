@@ -1,0 +1,1197 @@
+<!DOCTYPE html> <!-- [HTML] Web browser ko batata hai ke yeh ek modern HTML5 document hai -->
+<html lang="en">
+<head> <!-- [HTML] Is hisse mein page ki settings aur styles hote hain -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoContent Hub - AI Automation Dashboard</title>
+    
+    <!-- [HTML] Khoobsurat icons ke liye Phosphor Icons library -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <style> /* [CSS] Yahan se hamari styling shuru hoti hai (Netflix jaisi look ke liye) */
+        :root {
+            --bg-dark: #141414; /* Netflix ka asal background color */
+            --bg-panel: #181818; 
+            --bg-card: #2f2f2f;
+            --text-main: #ffffff;
+            --text-muted: #808080;
+            --accent-primary: #e50914; /* Netflix Red */
+            --accent-hover: #f40612;
+            --accent-success: #46d369; /* Netflix Match Green */
+            --accent-danger: #d90000;
+            --border-color: #333;
+            --font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; /* Netflix font style */
+            --transition-speed: 0.3s;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* --- Sidebar ki Styling --- */
+        .sidebar {
+            width: 260px;
+            background-color: var(--bg-dark);
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+            flex-shrink: 0;
+            z-index: 10;
+        }
+
+        .brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            padding: 0 20px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--accent-primary);
+        }
+
+        .nav-menu {
+            list-style: none;
+            margin-top: 20px;
+        }
+
+        .nav-item {
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: all var(--transition-speed) ease;
+            font-weight: 500;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            color: var(--text-main);
+            border-left: 3px solid var(--accent-primary);
+            font-weight: 700;
+        }
+
+        /* --- Main Content ki Styling --- */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background-color: var(--bg-dark);
+        }
+
+        .header {
+            height: 70px;
+            padding: 0 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: linear-gradient(to bottom, rgba(20,20,20,1) 0%, rgba(20,20,20,0) 100%);
+            flex-shrink: 0;
+            z-index: 5;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        /* Buttons ki Styling */
+        .btn {
+            background-color: var(--text-main); /* Netflix style white button */
+            color: black;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 4px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover:not(:disabled) {
+            background-color: rgba(255,255,255,0.75);
+        }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        
+        .btn.outline { 
+            background: rgba(109, 109, 110, 0.7); 
+            color: white; 
+        }
+        .btn.outline:hover:not(:disabled) { 
+            background: rgba(109, 109, 110, 0.4); 
+        }
+        .btn.success { background-color: var(--accent-primary); color: white; }
+        .btn.success:hover:not(:disabled) { background-color: var(--accent-hover); }
+        .btn.danger { background-color: transparent; border: 1px solid var(--text-muted); color: var(--text-muted); }
+        .btn.danger:hover:not(:disabled) { border-color: white; color: white; }
+        .btn.block { width: 100%; }
+
+        /* Tabs ka Container */
+        .tab-content {
+            padding: 20px 40px 40px;
+            display: none;
+            height: calc(100% - 70px);
+            overflow-y: auto;
+        }
+        .tab-content.active { display: block; }
+
+        /* --- Kanban Board ki Styling --- */
+        .kanban-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            height: 100%;
+        }
+        @media (max-width: 1024px) {
+            .kanban-board { grid-template-columns: 1fr; height: auto; }
+        }
+
+        .kanban-col {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            max-height: 100%;
+        }
+
+        .kanban-header {
+            padding-bottom: 15px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text-muted);
+        }
+        
+        .badge {
+            background: var(--bg-card);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            color: white;
+        }
+
+        .kanban-cards {
+            overflow-y: auto;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            padding-bottom: 20px;
+        }
+
+        /* --- NETFLIX STYLE CARDS --- */
+        .netflix-card {
+            background-color: var(--bg-card);
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .netflix-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.8);
+            z-index: 10;
+        }
+
+        .netflix-card-img-wrapper {
+            position: relative;
+            width: 100%;
+            height: 160px;
+        }
+
+        .netflix-card-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Hover par play button dikhega */
+        .netflix-card-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .netflix-card:hover .netflix-card-overlay {
+            opacity: 1;
+        }
+
+        .play-icon-circle {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: black;
+            font-size: 1.5rem;
+        }
+
+        /* Source Badges (YouTube/Dailymotion/Article) */
+        .source-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+            z-index: 2;
+        }
+        .source-youtube { background-color: #FF0000; }
+        .source-dailymotion { background-color: #0066dc; }
+        .source-article { background-color: #333333; }
+
+        .netflix-card-content {
+            padding: 15px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .netflix-match {
+            color: var(--accent-success);
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .netflix-tags {
+            font-size: 0.8rem;
+            color: var(--text-main);
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .card-title {
+            font-size: 1rem;
+            margin-bottom: 15px;
+            line-height: 1.3;
+            font-weight: 700;
+        }
+
+        .card-actions { 
+            display: flex; 
+            gap: 8px; 
+            margin-top: auto; 
+        }
+        .card-actions button { 
+            flex: 1; 
+            padding: 8px; 
+            font-size: 0.85rem; 
+        }
+
+        /* --- Script Editor ki Styling --- */
+        .editor-container {
+            background: var(--bg-panel);
+            border-radius: 8px;
+            padding: 30px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .form-group { margin-bottom: 20px; }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        
+        input[type="text"], textarea {
+            width: 100%;
+            background: #333;
+            border: none;
+            color: white;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: var(--font-family);
+            font-size: 1rem;
+            resize: vertical;
+        }
+        input[type="text"]:focus, textarea:focus {
+            outline: none;
+            background: #444;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 100px 20px;
+            color: var(--text-muted);
+        }
+        .empty-state i { font-size: 4rem; margin-bottom: 20px; opacity: 0.5; }
+
+        /* --- Media Hub ki Styling --- */
+        .media-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .media-placeholder {
+            height: 400px;
+            background: #000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            position: relative;
+        }
+
+        /* --- Loading Spinner ki Styling --- */
+        .spinner-overlay {
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            gap: 15px;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+        }
+        .spinner-overlay.active { display: flex; }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid rgba(229, 9, 20, 0.3);
+            border-top-color: var(--accent-primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* --- Scrollbars --- */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-dark); }
+        ::-webkit-scrollbar-thumb { background: #555; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #777; }
+
+        /* --- NETFLIX STYLE TOAST NOTIFICATIONS --- */
+        .toast-container {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            z-index: 9999;
+        }
+
+        .toast.netflix-toast {
+            background-color: #181818;
+            color: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+            width: 340px;
+            transform: translateX(120%);
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid #333;
+        }
+
+        .toast.netflix-toast.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .toast-img-container {
+            position: relative;
+            height: 180px;
+            width: 100%;
+        }
+
+        .toast-img-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .netflix-badge-top {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: var(--accent-primary);
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 800;
+            padding: 4px 8px;
+            border-radius: 3px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+        }
+
+        .toast-content { 
+            padding: 15px; 
+        }
+
+        .toast-content h4 {
+            font-size: 1.1rem;
+            line-height: 1.3;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        /* --- AI Chatbot ki Styling --- */
+        .chatbot-toggle {
+            position: fixed;
+            bottom: 30px;
+            left: 30px; 
+            width: 60px;
+            height: 60px;
+            background: var(--accent-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(229, 9, 20, 0.4);
+            z-index: 10000;
+            transition: all 0.3s ease;
+        }
+        .chatbot-toggle:hover { transform: scale(1.1); }
+        
+        .chatbot-window {
+            position: fixed;
+            bottom: 100px;
+            left: 30px;
+            width: 350px;
+            height: 450px;
+            background: #181818;
+            border: 1px solid #333;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+            z-index: 10000;
+            transform: translateY(20px);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+        .chatbot-window.active {
+            transform: translateY(0);
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .chatbot-header {
+            padding: 15px;
+            background: #141414;
+            border-bottom: 1px solid #333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 700;
+            border-radius: 12px 12px 0 0;
+            color: white;
+        }
+        .chatbot-messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .message {
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+        .message.bot { background: #333; color: white; align-self: flex-start; }
+        .message.user { background: var(--text-main); color: black; font-weight: 600; align-self: flex-end; }
+        
+        .chatbot-input {
+            padding: 15px;
+            border-top: 1px solid #333;
+            display: flex;
+            gap: 10px;
+        }
+        .chatbot-input input {
+            flex: 1;
+            background: #333;
+            border: none;
+            color: white;
+            padding: 12px;
+            border-radius: 4px;
+            outline: none;
+        }
+        .chatbot-input button {
+            background: var(--text-main);
+            color: black;
+            border: none;
+            padding: 0 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="brand">
+            <i class="ph-fill ph-film-strip"></i> AutoContent Hub
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item active" onclick="UI.switchTab('pipeline')">
+                <i class="ph ph-squares-four"></i> Browse Ideas
+            </li>
+            <li class="nav-item" onclick="UI.switchTab('editor')">
+                <i class="ph ph-pencil-simple-line"></i> Script Studio
+            </li>
+            <li class="nav-item" onclick="UI.switchTab('media')">
+                <i class="ph ph-monitor-play"></i> My List (Videos)
+            </li>
+        </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="header">
+            <h1 id="page-title">Browse Ideas</h1>
+            <div id="header-actions">
+                <button class="btn" onclick="AppWorkflow.runScraper()">
+                    <i class="ph-bold ph-play"></i> AI Scraper Chalayein
+                </button>
+            </div>
+        </div>
+
+        <!-- Global Spinner -->
+        <div class="spinner-overlay" id="global-spinner">
+            <div class="spinner"></div>
+            <div id="spinner-text" style="font-weight: 700; color: white; font-size: 1.2rem;">Data fetch ho raha hai...</div>
+        </div>
+
+        <!-- Tab 1: Idea Pipeline (Kanban) -->
+        <div id="tab-pipeline" class="tab-content active">
+            <div class="kanban-board">
+                
+                <!-- Column: Naye Topics -->
+                <div class="kanban-col">
+                    <div class="kanban-header">
+                        <span>Trending Now</span>
+                        <span class="badge" id="count-pending">0</span>
+                    </div>
+                    <div class="kanban-cards" id="col-pending"></div>
+                </div>
+
+                <!-- Column: Approve Ho Gaye -->
+                <div class="kanban-col">
+                    <div class="kanban-header">
+                        <span>My Scripts (Approved)</span>
+                        <span class="badge" id="count-approved">0</span>
+                    </div>
+                    <div class="kanban-cards" id="col-approved"></div>
+                </div>
+
+                <!-- Column: Reject Ho Gaye -->
+                <div class="kanban-col">
+                    <div class="kanban-header">
+                        <span>Rejected List</span>
+                        <span class="badge" id="count-rejected">0</span>
+                    </div>
+                    <div class="kanban-cards" id="col-rejected"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 2: Script Editor -->
+        <div id="tab-editor" class="tab-content">
+            <div id="editor-container"></div>
+        </div>
+
+        <!-- Tab 3: Media Hub -->
+        <div id="tab-media" class="tab-content">
+            <div class="media-grid" id="media-grid"></div>
+        </div>
+
+    </main>
+
+    <!-- Toast Notifications Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- AI Chatbot HTML -->
+    <div class="chatbot-toggle" onclick="Chatbot.toggle()">
+        <i class="ph-fill ph-chat-circle-dots"></i>
+    </div>
+    <div class="chatbot-window" id="chatbot-window">
+        <div class="chatbot-header">
+            <div><i class="ph-fill ph-robot"></i> AI Madadgar</div>
+            <i class="ph ph-x" style="cursor:pointer;" onclick="Chatbot.toggle()"></i>
+        </div>
+        <div class="chatbot-messages" id="chatbot-messages">
+            <div class="message bot">Assalam o Alaikum! Main AutoContent Hub ka AI assistant hoon. Aapko app istemal karne mein kya madad chahiye?</div>
+        </div>
+        <div class="chatbot-input">
+            <input type="text" id="chat-input" placeholder="Yahan sawal likhein..." onkeypress="if(event.key === 'Enter') Chatbot.sendMessage()">
+            <button onclick="Chatbot.sendMessage()"><i class="ph-bold ph-paper-plane-right"></i></button>
+        </div>
+    </div>
+
+    <script>
+        /* ==========================================
+           0. DYNAMIC TREND ENGINE
+           [JavaScript] Fake AI topics aur Netflix style HD images deta hai
+           ========================================== */
+        const TrendEngine = {
+            subjects: ["OpenAI", "DeepSeek", "Google Gemini", "Tesla Optimus", "TikTok algorithm", "AI Agents", "Quantum Computing", "Nvidia", "Apple Intelligence"],
+            actions: ["ne release kiya naya", "tabah kar raha hai", "replace karega", "ka khel khatam", "ki naqam koshish", "ka naya update"],
+            objects: ["software engineers ko", "content creators ko", "video editing ko", "search engines ko", "social media ko", "robotics ki duniya ko"],
+            
+            generateTopic() {
+                const sub = this.subjects[Math.floor(Math.random() * this.subjects.length)];
+                const act = this.actions[Math.floor(Math.random() * this.actions.length)];
+                const obj = this.objects[Math.floor(Math.random() * this.objects.length)];
+                return `${sub} ${act} ${obj}`;
+            },
+
+            generateTags() {
+                const tags = ["Trending", "New Release", "AI", "Tech", "Viral", "Mind-Bending"];
+                // Koi se 3 random tags utha lo
+                const shuffled = tags.sort(() => 0.5 - Math.random());
+                return shuffled.slice(0, 3).join(" • ");
+            },
+
+            // Naya function: Source (YouTube/Dailymotion/Article) generate karega
+            generateSource() {
+                const sources = ["YouTube", "Dailymotion", "Web Article", "YouTube"]; // YouTube ko ziada chance diya hai
+                return sources[Math.floor(Math.random() * sources.length)];
+            }
+        };
+
+        /* ==========================================
+           1. SIMULATED DATABASE LAYER
+           ========================================== */
+        const DB = {
+            data: { topics: [], scripts: [], media: [] },
+            init() {
+                const stored = localStorage.getItem('autoContentDB');
+                if (stored) {
+                    this.data = JSON.parse(stored);
+                } else {
+                    this.data.topics = [
+                        { id: 1, title: "Kya AI hardware laws sach mein limit hit kar gaye hain?", ai_rating: 9.8, status: 'pending', created_at: new Date().toISOString(), image_url: 'https://picsum.photos/seed/movies1/600/337', tags: "Trending • Tech • AI", source: "YouTube" },
+                        { id: 2, title: "Traditional software engineering ka mustaqbil khatre mein", ai_rating: 9.1, status: 'approved', created_at: new Date(Date.now() - 86400000).toISOString(), image_url: 'https://picsum.photos/seed/movies2/600/337', tags: "Viral • Careers • AI", source: "Web Article" }
+                    ];
+                    this.data.scripts = [
+                        { 
+                            id: 101, topic_id: 2, 
+                            body_text: "Coding ki duniya puri tarah badal rahi hai. AI models ab khud poori apps bana rahe hain...", 
+                            hook_1: "Agar aap coder hain toh yeh video zaroor dekhein...", 
+                            hook_2: "Kya software engineers ki job khatam hone wali hai?",
+                            is_approved: false
+                        }
+                    ];
+                    this.save();
+                }
+            },
+            save() { localStorage.setItem('autoContentDB', JSON.stringify(this.data)); },
+            getTopics() { return this.data.topics.sort((a,b) => b.ai_rating - a.ai_rating); },
+            updateTopicStatus(id, status) {
+                const topic = this.data.topics.find(t => t.id === id);
+                if (topic) topic.status = status;
+                this.save();
+            },
+            getScriptByTopic(topicId) { return this.data.scripts.find(s => s.topic_id === topicId); },
+            saveScript(scriptObj) {
+                const idx = this.data.scripts.findIndex(s => s.id === scriptObj.id);
+                if(idx > -1) this.data.scripts[idx] = scriptObj;
+                else this.data.scripts.push(scriptObj);
+                this.save();
+                return scriptObj;
+            },
+            getMedia() { return this.data.media; },
+            saveMedia(mediaObj) {
+                this.data.media.push(mediaObj);
+                this.save();
+            }
+        };
+
+        /* ==========================================
+           2. SIMULATED BACKEND API
+           ========================================== */
+        const API = {
+            async delay(ms) { return new Promise(res => setTimeout(res, ms)); },
+            
+            async triggerScraper() {
+                await this.delay(2000);
+                const newTopics = [];
+                for(let i=0; i<2; i++) {
+                    const id = Date.now() + i;
+                    const topic = {
+                        id: id,
+                        title: TrendEngine.generateTopic(),
+                        ai_rating: (Math.random() * (9.9 - 8.5) + 8.5).toFixed(1),
+                        status: 'pending',
+                        created_at: new Date().toISOString(),
+                        image_url: `https://picsum.photos/seed/${id}/600/337`, // 16:9 cinematic ratio
+                        tags: TrendEngine.generateTags(),
+                        source: TrendEngine.generateSource() // Naya data source add ho gaya
+                    };
+                    DB.data.topics.unshift(topic);
+                    newTopics.push(topic);
+                }
+                DB.save();
+                return newTopics;
+            },
+
+            async generateScript(topicId) {
+                await this.delay(3000);
+                const topic = DB.data.topics.find(t => t.id === topicId);
+                const newScript = {
+                    id: Date.now(),
+                    topic_id: topicId,
+                    body_text: `Puri detail yahan aayegi: ${topic.title}. Video ke end tak dekhein taa ke aapko poora masla samajh aaye...`,
+                    hook_1: "Kya aap jante hain ke " + topic.title.toLowerCase() + "?",
+                    hook_2: "Yeh 1 minute ki video aapki soch badal degi.",
+                    is_approved: false
+                };
+                DB.saveScript(newScript);
+                DB.updateTopicStatus(topicId, 'approved');
+                return newScript;
+            },
+
+            async generateMedia(scriptObj) {
+                await this.delay(4000);
+                scriptObj.is_approved = true;
+                DB.saveScript(scriptObj);
+
+                const media = {
+                    id: Date.now(),
+                    script_id: scriptObj.id,
+                    hook_version: 1,
+                    topic_title: DB.data.topics.find(t => t.id === scriptObj.topic_id).title,
+                    status: 'generated',
+                    created_at: new Date().toISOString()
+                };
+                DB.saveMedia(media);
+                return media;
+            },
+
+            async publishVideo(mediaId) {
+                await this.delay(1500);
+                return { success: true };
+            }
+        };
+
+        /* ==========================================
+           3. FRONTEND UI CONTROLLER
+           ========================================== */
+        const UI = {
+            currentTab: 'pipeline',
+            currentScriptId: null,
+
+            init() {
+                DB.init();
+                this.renderKanban();
+                this.renderMediaHub();
+                AppWorkflow.startLiveUpdates();
+            },
+
+            showSpinner(text = "Loading...") {
+                document.getElementById('spinner-text').innerText = text;
+                document.getElementById('global-spinner').classList.add('active');
+            },
+            hideSpinner() {
+                document.getElementById('global-spinner').classList.remove('active');
+            },
+
+            switchTab(tabId) {
+                this.currentTab = tabId;
+                document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+                event.currentTarget.classList.add('active');
+
+                const titles = { 'pipeline': 'Browse Ideas', 'editor': 'Script Studio', 'media': 'My List (Videos)' };
+                document.getElementById('page-title').innerText = titles[tabId] || 'Dashboard';
+
+                const actionsDiv = document.getElementById('header-actions');
+                if(tabId === 'pipeline') {
+                    actionsDiv.innerHTML = `<button class="btn" onclick="AppWorkflow.runScraper()"><i class="ph-bold ph-play"></i> AI Scraper Chalayein</button>`;
+                } else {
+                    actionsDiv.innerHTML = '';
+                }
+
+                document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+                document.getElementById(`tab-${tabId}`).classList.add('active');
+
+                if(tabId === 'editor' && !this.currentScriptId) {
+                    document.getElementById('editor-container').innerHTML = `
+                        <div class="empty-state">
+                            <i class="ph ph-popcorn"></i>
+                            <h3>Koi Script Select Nahi Hai</h3>
+                            <p>Browse Ideas mein ja kar kisi topic par "Script Edit Karein" dabayein.</p>
+                        </div>
+                    `;
+                } else if(tabId === 'media') {
+                    this.renderMediaHub();
+                }
+            },
+
+            renderKanban() {
+                const cols = {
+                    'pending': document.getElementById('col-pending'),
+                    'approved': document.getElementById('col-approved'),
+                    'rejected': document.getElementById('col-rejected')
+                };
+
+                Object.values(cols).forEach(col => col.innerHTML = '');
+                let counts = { pending: 0, approved: 0, rejected: 0 };
+                const topics = DB.getTopics();
+
+                topics.forEach(topic => {
+                    let columnKey = topic.status;
+                    if(cols[columnKey]) {
+                        counts[columnKey]++;
+                        cols[columnKey].appendChild(this.createCardHTML(topic));
+                    }
+                });
+
+                document.getElementById('count-pending').innerText = counts.pending;
+                document.getElementById('count-approved').innerText = counts.approved;
+                document.getElementById('count-rejected').innerText = counts.rejected;
+            },
+
+            createCardHTML(topic) {
+                const div = document.createElement('div');
+                div.className = 'netflix-card'; 
+                
+                const matchPercent = Math.round(topic.ai_rating * 10);
+
+                let actionButtons = '';
+                
+                if (topic.status === 'pending') {
+                    actionButtons = `
+                        <div class="card-actions">
+                            <button class="btn danger" onclick="AppWorkflow.rejectTopic(${topic.id})"><i class="ph ph-x"></i> Reject</button>
+                            <button class="btn" onclick="AppWorkflow.approveTopic(${topic.id})"><i class="ph-bold ph-plus"></i> Approve</button>
+                        </div>
+                    `;
+                } else if (topic.status === 'approved') {
+                    const scriptExists = !!DB.getScriptByTopic(topic.id);
+                    if(scriptExists) {
+                        actionButtons = `<div class="card-actions"><button class="btn outline block" onclick="AppWorkflow.openEditor(${topic.id})"><i class="ph-bold ph-pencil-simple"></i> Script Edit Karein</button></div>`;
+                    } else {
+                        actionButtons = `<div class="card-actions"><span style="color: var(--text-muted);"><i class="ph ph-spinner ph-spin"></i> Script process ho raha hai...</span></div>`;
+                    }
+                } else if (topic.status === 'rejected') {
+                     actionButtons = `<div class="card-actions"><span style="color: var(--accent-danger); font-size: 0.85rem;"><i class="ph-bold ph-x-circle"></i> Rejected</span></div>`;
+                }
+
+                // Yahan par hum YouTube/Dailymotion ka badge add kar rahe hain
+                let sourceBadgeHTML = '';
+                if(topic.source === 'YouTube') {
+                    sourceBadgeHTML = `<div class="source-badge source-youtube"><i class="ph-fill ph-youtube-logo"></i> YouTube</div>`;
+                } else if (topic.source === 'Dailymotion') {
+                    sourceBadgeHTML = `<div class="source-badge source-dailymotion"><i class="ph-fill ph-video"></i> Dailymotion</div>`;
+                } else {
+                    sourceBadgeHTML = `<div class="source-badge source-article"><i class="ph-fill ph-article"></i> Article</div>`;
+                }
+
+                div.innerHTML = `
+                    <div class="netflix-card-img-wrapper">
+                        ${sourceBadgeHTML} <!-- Yeh naya badge image ke upar aayega -->
+                        <img src="${topic.image_url}" class="netflix-card-img" alt="Cover">
+                        <div class="netflix-card-overlay">
+                            <div class="play-icon-circle"><i class="ph-fill ph-play"></i></div>
+                        </div>
+                    </div>
+                    <div class="netflix-card-content">
+                        <div class="netflix-match">${matchPercent}% Match</div>
+                        <div class="netflix-tags">${topic.tags || "Trending • AI"}</div>
+                        <h3 class="card-title">${topic.title}</h3>
+                        ${actionButtons}
+                    </div>
+                `;
+                return div;
+            },
+
+            renderEditor(scriptObj, topicTitle) {
+                this.currentScriptId = scriptObj.id;
+                
+                document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+                document.querySelectorAll('.nav-item')[1].classList.add('active');
+                document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+                document.getElementById('tab-editor').classList.add('active');
+                document.getElementById('page-title').innerText = "Script Studio";
+                document.getElementById('header-actions').innerHTML = '';
+
+                const container = document.getElementById('editor-container');
+                container.innerHTML = `
+                    <div class="editor-container">
+                        <h2 style="margin-bottom: 20px;">Title: <span style="color:var(--text-muted)">${topicTitle}</span></h2>
+                        
+                        <div class="form-group">
+                            <label>Hook 1 (High Energy)</label>
+                            <input type="text" id="edit-hook-1" value="${scriptObj.hook_1 || ''}">
+                        </div>
+                        <div class="form-group">
+                            <label>Hook 2 (Curiosity)</label>
+                            <input type="text" id="edit-hook-2" value="${scriptObj.hook_2 || ''}">
+                        </div>
+                        <div class="form-group">
+                            <label>Main Video Body</label>
+                            <textarea id="edit-body" rows="8">${scriptObj.body_text}</textarea>
+                        </div>
+                        
+                        <div style="display: flex; margin-top: 30px;">
+                            <button class="btn success block" onclick="AppWorkflow.saveAndGenerateMedia(${scriptObj.id})">
+                                <i class="ph-bold ph-magic-wand"></i> Save & HeyGen se Video Banayein
+                            </button>
+                        </div>
+                    </div>
+                `;
+            },
+
+            renderMediaHub() {
+                const container = document.getElementById('media-grid');
+                container.innerHTML = '';
+                const mediaList = DB.getMedia();
+
+                if(mediaList.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state" style="grid-column: 1 / -1;">
+                            <i class="ph ph-monitor-play"></i>
+                            <h3>My List Khaali Hai</h3>
+                            <p>Video generate karne ke liye pehle script approve aur save karein.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                mediaList.reverse().forEach(media => {
+                    const div = document.createElement('div');
+                    div.className = 'netflix-card';
+                    
+                    // Yahan humne kaale dabbe ki jagah ek asli HD vertical video laga di hai
+                    div.innerHTML = `
+                        <div class="netflix-card-img-wrapper" style="height: 400px; background: #000; position: relative;">
+                           <video id="video-${media.id}" src="https://videos.pexels.com/video-files/5198159/5198159-uhd_1440_2560_25fps.mp4" style="width: 100%; height: 100%; object-fit: cover;" loop playsinline></video>
+                           <div class="netflix-card-overlay" style="opacity: 1; background: rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; position: absolute; inset: 0;" onclick="document.getElementById('video-${media.id}').play(); this.style.display='none';">
+                              <div class="play-icon-circle" style="background: var(--accent-primary); color: white; cursor: pointer;">
+                                 <i class="ph-fill ph-play"></i>
+                              </div>
+                           </div>
+                        </div>
+                        <div class="netflix-card-content">
+                            <h4 style="margin-bottom: 5px;">${media.topic_title}</h4>
+                            <p style="color: var(--accent-success); font-weight: bold; font-size: 0.85rem; margin-bottom: 15px;">Ready (Rendered)</p>
+                            <button class="btn block" onclick="AppWorkflow.publishMedia(${media.id}, this)">
+                                <i class="ph-bold ph-instagram-logo"></i> Publish Karein
+                            </button>
+                        </div>
+                    `;
+                    container.appendChild(div);
+                });
+            },
+
+            showToast(title, message, imageUrl) {
+                const container = document.getElementById('toast-container');
+                const toast = document.createElement('div');
+                
+                toast.className = 'toast netflix-toast';
+                
+                toast.innerHTML = `
+                    <div class="toast-img-container">
+                        <div class="netflix-badge-top">New Release</div>
+                        <img src="${imageUrl}" alt="Cover">
+                    </div>
+                    <div class="toast-content">
+                        <h4>${title}</h4>
+                        <p style="font-size: 0.85rem; color: #ccc;">${message}</p>
+                    </div>
+                `;
+                container.appendChild(toast);
+
+                setTimeout(() => toast.classList.add('show'), 10);
+
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                    setTimeout(() => toast.remove(), 500);
+                }, 6000); 
+            }
+        };
+
+        /* ==========================================
+           4. AI CHATBOT LOGIC
+           ========================================== */
+        const Chatbot = {
+            toggle() {
+                document.getElementById('chatbot-window').classList.toggle('active');
+            },
+            sendMessage() {
+                const input = document.getElementById('chat-input');
+                const text = input.value.trim();
+                if(!text) return;
+
+                this.addMessage(text, 'user');
+                input.value = '';
+
+                setTimeout(() => this.getBotResponse(text.toLowerCase()), 600);
+            },
+            addMessage(text, sender) {
+                const msgs = document.getElementById('chatbot-messages');
+                const div = document.createElement('div');
+                div.className = `message ${sender}`;
+                div.innerText = text;
+                msgs.appendChild(div);
+                msgs.scrollTop = msgs.scrollHeight;
+            },
+            getBotResponse(text) {
+                let reply = "Maaf karna, mujhe samajh nahi aaya. Aap 'scraper', 'video', 'publish' ya 'help' ke baare mein pooch sakte hain.";
+
+                if(text.includes('kaise') || text.includes('help') || text.includes('madad') || text.includes('use')) {
+                    reply = "Bohot asaan hai dost: 1. Upar 'AI Scraper Chalayein' dabayein. 2. Topics ko Approve karein. 3. Script Studio mein ja kar video render karein.";
+                } else if(text.includes('scraper') || text.includes('topic') || text.includes('dhoond')) {
+                    reply = "Scraper automatically viral topics dhoondhta hai aur unko AI rating deta hai. Jinki rating 90%+ ho, unko zaroor approve karein.";
+                } else if(text.includes('video') || text.includes('publish') || text.includes('media') || text.includes('heygen')) {
+                    reply = "Video render hone ke baad 'My List' wale tab mein aayegi. Wahan se aap use seedha Instagram par post kar sakte hain.";
+                } else if(text.includes('edit') || text.includes('script') || text.includes('likh')) {
+                    reply = "Topic approve karne ke baad 'Script Edit Karein' ka button aayega. Wahan se aap apne hooks aur caption badal sakte hain.";
+                } else if(text.includes('salam') || text.includes('hi ') || text.includes('hello')) {
+                    reply = "Walaikum Assalam! Batayein, aaj kis topic par video banani hai?";
+                }
+
+                this.addMessage(reply, 'bot');
+            }
+        };
+
+        /* ==========================================
+           5. WORKFLOW LOGIC
+           ========================================== */
+        const AppWorkflow = {
+            
+            async runScraper() {
+                UI.showSpinner("AI naye trending topics aur videos dhoond raha hai...");
+                const newTopics = await API.triggerScraper();
+                UI.renderKanban();
+                UI.hideSpinner();
+                
+                if(newTopics.length > 0) {
+                    UI.showToast("Nayi Recommendation", newTopics[0].title, newTopics[0].image_url);
+                }
+            },
+
+            startLiveUpdates() {
+                setInterval(() => {
+                    const id = Date.now();
+                    const newTopic = {
+                        id: id,
+                        title: TrendEngine.generateTopic(),
+                        ai_rating: (Math.random() * (9.9 - 8.5) + 8.5).toFixed(1),
+                        status: 'pending',
+                        created_at: new Date().toISOString(),
+                        image_url: `https://picsum.photos/seed/${id}/600/337`,
+                        tags: TrendEngine.generateTags(),
+                        source: TrendEngine.generateSource()
+                    };
+                    DB.data.topics.unshift(newTopic);
+                    DB.save();
+                    
+                    if (UI.currentTab === 'pipeline') {
+                        UI.renderKanban();
+                    }
+                    
+                    UI.showToast("Trending Now", newTopic.title, newTopic.image_url);
+                }, 30000); // Har 30 second mein ek naya topic
+            },
+
+            rejectTopic(id) {
+                DB.updateTopicStatus(id, 'rejected');
+                UI.renderKanban();
+            },
+
+            async approveTopic(id) {
+                UI.showSpinner("Perplexity aur OpenAI mil kar script likh rahe hain...");
+                await API.generateScript(id);
+                UI.renderKanban();
+                UI.hideSpinner();
+            },
+
+            openEditor(topicId) {
+                const script = DB.getScriptByTopic(topicId);
+                const topic = DB.data.topics.find(t => t.id === topicId);
+                if(script && topic) {
+                    UI.renderEditor(script, topic.title);
+                }
+            },
+
+            async saveAndGenerateMedia(scriptId) {
+                const updatedScript = DB.data.scripts.find(s => s.id === scriptId);
+                updatedScript.hook_1 = document.getElementById('edit-hook-1').value;
+                updatedScript.hook_2 = document.getElementById('edit-hook-2').value;
+                updatedScript.body_text = document.getElementById('edit-body').value;
+                
+                DB.saveScript(updatedScript);
+
+                UI.showSpinner("Video render ho rahi hai (HeyGen + ElevenLabs)...");
+                await API.generateMedia(updatedScript);
+                UI.hideSpinner();
+                
+                UI.switchTab('media');
+            },
+
+            async publishMedia(mediaId, btnElement) {
+                btnElement.disabled = true;
+                btnElement.innerHTML = `<i class="ph ph-spinner ph-spin"></i> Publish ho raha hai...`;
+                
+                await API.publishVideo(mediaId);
+                
+                btnElement.classList.replace('btn', 'btn-success');
+                btnElement.innerHTML = `<i class="ph-bold ph-check"></i> Published`;
+            }
+        };
+
+        window.onload = () => { 
+            UI.init();
+        };
+    </script>
+</body>
+</html>
